@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+    <meta charset="utf-8" />
+    <title>Social Wars HTML5 (v2) - {{version}}</title>
+    <link rel="shortcut icon" href="img/icon.png" />
+    <script src="/pixi.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background-color: #164166;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+        #hud-top {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 54px;
+            background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+            border-bottom: 2px solid #f1c40f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .hud-group { display: flex; gap: 10px; align-items: center; }
+        .res-badge {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid #576574;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .res-label { color: #a4b0be; font-size: 11px; text-transform: uppercase; }
+        .btn-nav {
+            background: #e67e22;
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-nav:hover { filter: brightness(1.1); }
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: #1e272e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            font-size: 18px;
+        }
+        #tooltip {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0,0,0,0.85);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            border-left: 4px solid #2ecc71;
+            pointer-events: none;
+            z-index: 90;
+        }
+        #shop-panel {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 215px;
+            background: linear-gradient(180deg, #1e272e 0%, #0f1418 100%);
+            border-top: 3px solid #f39c12;
+            display: none;
+            flex-direction: column;
+            padding: 10px 20px;
+            z-index: 120;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.75);
+        }
+        #shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .shop-tabs { display: flex; gap: 8px; }
+        .tab-btn {
+            background: #34495e;
+            color: white;
+            border: 1px solid #7f8c8d;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .tab-btn.active { background: #f39c12; color: #000; border-color: #fff; }
+        #shop-items {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+        .shop-card {
+            min-width: 135px;
+            max-width: 135px;
+            background: #2c3e50;
+            border: 2px solid #576574;
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .shop-card:hover { transform: translateY(-2px); border-color: #f1c40f; }
+        .shop-card.selected { border-color: #2ecc71; background: #1e3729; }
+        .shop-card img { width: 54px; height: 54px; object-fit: contain; border-radius: 4px; background: rgba(0,0,0,0.2); }
+        .shop-title { font-size: 11px; font-weight: bold; text-align: center; margin: 4px 0; color: #ecf0f1; }
+        .shop-cost { font-size: 11px; color: #f1c40f; font-weight: bold; }
+        .shop-prod { font-size: 10px; color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <p id="loading-text">Cargando configuración y mapa desde Python...</p>
+    </div>
+
+    <div id="hud-top">
+        <div class="hud-group">
+            <strong id="player-name" style="color: #f1c40f; font-size: 15px;">Imperio</strong>
+            <span class="res-badge"><span class="res-label">Nivel</span> <span id="res-level">1</span></span>
+            <span class="res-badge"><span class="res-label">XP</span> <span id="res-xp">0</span></span>
+        </div>
+        <div class="hud-group">
+            <span class="res-badge" style="border-color: #f1c40f;"><span class="res-label">Oro</span> <span id="res-gold">0</span></span>
+            <span class="res-badge" style="border-color: #e67e22;"><span class="res-label">Madera</span> <span id="res-wood">0</span></span>
+            <span class="res-badge" style="border-color: #9b59b6;"><span class="res-label">Petróleo</span> <span id="res-oil">0</span></span>
+            <span class="res-badge" style="border-color: #95a5a6;"><span class="res-label">Acero</span> <span id="res-steel">0</span></span>
+            <span class="res-badge" style="border-color: #2ecc71;"><span class="res-label">Cash</span> <span id="res-cash">0</span></span>
+        </div>
+                <div class="hud-group">
+            <select id="map-selector" class="btn-nav" style="background:#2980b9; border:none;" onchange="changeMap(this.value)">
+                <option value="mapa_base_1">Base Principal (Césped)</option>
+                <option value="mapa_base_2">Mapa Invierno (Nieve)</option>
+                <option value="mapa_base_3">Mapa Volcánico (Lava)</option>
+                <option value="mapa_base_4">Mapa Espacial (Luna)</option>
+                <option value="mapa_base_5">Mapa Desierto (Arena)</option>
+            </select>
+
+            <button id="btn-mode-collect" class="btn-nav" style="background:#27ae60; border:2px solid #fff;" onclick="setMode('collect')">Recolectar</button>
+            <button id="btn-mode-move" class="btn-nav" style="background:#8e44ad; border:none;" onclick="setMode('move')">Mover</button>
+            <button id="btn-mode-shop" class="btn-nav" style="background:#f39c12; color:#000; border:none;" onclick="toggleShop()">Tienda / Construir</button>
+            <a href="/play.html" class="btn-nav" style="background:#3498db;">Ver en Flash</a>
+            <a href="/" class="btn-nav">Salir</a>
+        </div>
+    </div>
+
+    <div id="shop-panel">
+        <div id="shop-header">
+            <div class="shop-tabs">
+                <button class="tab-btn active" onclick="renderShopCategory('production', this)">Granjas y Fábricas (Producción)</button>
+                <button class="tab-btn" onclick="renderShopCategory('village', this)">Casas y Aldea</button>
+                <button class="tab-btn" onclick="renderShopCategory('defense', this)">Defensa y Murallas</button>
+                <button class="tab-btn" onclick="renderShopCategory('army', this)">Ejército / Unidades</button>
+            </div>
+            <button class="btn-nav" style="background:#c0392b;" onclick="toggleShop()">Cerrar Tienda (X)</button>
+        </div>
+        <div id="shop-items"></div>
+    </div>
+
+    <div id="tooltip">Modo Recolectar activo: Haz clic en una granja o fábrica para recoger recursos</div>
+
+    <script>
+        const USERID = "{{userid}}";
+        const LANGUAGE = "{{language}}";
+        const STATIC_URL = "{{public_url}}/static/socialwars";
+        const DYNAMIC_URL = "{{public_url}}/dynamic/menvswomen/srvsexwars";
+
+        const TILE_W = 109.6;
+        const TILE_H = 54.8;
+        const MAP_SIZE = 100;
+
+        let currentMode = 'collect';
+        let selectedItem = null;
+        let buildingToPlace = null;
+        let maxUid = 1000;
+        let allItemsList = [];
+        let entitiesLayer = null;
+        let playerResources = { gold: 0, wood: 0, oil: 0, steel: 0, cash: 0, xp: 0, level: 1 };
+
+        PIXI.settings.ROUND_PIXELS = true;
+
+        const app = new PIXI.Application({
+            resizeTo: window,
+            backgroundColor: 0x164166,
+            antialias: false
+        });
+        document.body.appendChild(app.view);
+
+        const worldContainer = new PIXI.Container();
+        app.stage.addChild(worldContainer);
+
+        function gridToIso(gx, gy) {
+            return {
+                x: (gx - gy) * (TILE_W / 2),
+                y: (gx + gy) * (TILE_H / 2)
+            };
+        }
+
+        function screenToGrid(screenX, screenY) {
+            const localX = (screenX - worldContainer.x) / worldContainer.scale.x;
+            const localY = (screenY - worldContainer.y) / worldContainer.scale.y;
+            const gx = Math.round((localX / (TILE_W / 2) + localY / (TILE_H / 2)) / 2);
+            const gy = Math.round((localY / (TILE_H / 2) - localX / (TILE_W / 2)) / 2);
+            return {
+                gx: Math.max(0, Math.min(MAP_SIZE - 1, gx)),
+                gy: Math.max(0, Math.min(MAP_SIZE - 1, gy))
+            };
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            if (selectedItem) {
+                selectedItem.sprite.tint = 0xffffff;
+                selectedItem = null;
+            }
+            if (mode !== 'build') {
+                buildingToPlace = null;
+                document.getElementById('shop-panel').style.display = 'none';
+            }
+            document.getElementById('btn-mode-collect').style.border = mode === 'collect' ? '2px solid #fff' : 'none';
+            document.getElementById('btn-mode-move').style.border = mode === 'move' ? '2px solid #fff' : 'none';
+            document.getElementById('btn-mode-shop').style.border = mode === 'build' ? '2px solid #fff' : 'none';
+
+            if (mode === 'collect') {
+                document.getElementById('tooltip').innerText = "Modo Recolectar: Haz clic en granjas o fábricas para recoger recursos.";
+            } else if (mode === 'move') {
+                document.getElementById('tooltip').innerText = "Modo Mover: Selecciona un edificio y haz clic en la nueva celda.";
+            }
+        }
+
+        function toggleShop() {
+            const panel = document.getElementById('shop-panel');
+            if (panel.style.display === 'flex') {
+                setMode('collect');
+            } else {
+                setMode('build');
+                panel.style.display = 'flex';
+                renderShopCategory('production', document.querySelector('.tab-btn'));
+                document.getElementById('tooltip').innerText = "Selecciona un edificio abajo y haz clic en el mapa para construirlo.";
+            }
+        }
+        function parseItemCost(item) {
+            let costObj = {};
+            if (item.costs && item.costs !== "null") {
+                try {
+                    const raw = typeof item.costs === 'string' ? JSON.parse(item.costs) : item.costs;
+                    if (raw.g) costObj.gold = Number(raw.g);
+                    if (raw.w) costObj.wood = Number(raw.w);
+                    if (raw.o) costObj.oil = Number(raw.o);
+                    if (raw.s) costObj.steel = Number(raw.s);
+                    if (raw.c) costObj.cash = Number(raw.c);
+                } catch (e) {}
+            }
+            if (Object.keys(costObj).length === 0 && Number(item.cost) > 0) {
+                const cType = (item.cost_type || 'g').toLowerCase();
+                const key = cType === 'w' ? 'wood' : (cType === 'o' ? 'oil' : (cType === 's' ? 'steel' : (cType === 'c' ? 'cash' : 'gold')));
+                costObj[key] = Number(item.cost);
+            }
+            return costObj;
+        }
+
+        function formatCostText(costObj) {
+            const labels = { gold: 'Oro', wood: 'Madera', oil: 'Petróleo', steel: 'Acero', cash: 'Cash' };
+            const parts = Object.entries(costObj).map(([k, v]) => `${v} ${labels[k]}`);
+            return parts.length > 0 ? parts.join(', ') : 'Gratis';
+        }
+
+        function renderShopCategory(category, btnEl) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const container = document.getElementById('shop-items');
+            container.innerHTML = '';
+
+            const filtered = allItemsList.filter(it => {
+                if (String(it.in_store) !== "1") return false;
+                const cat = String(it.category_id);
+                const sub = String(it.subcategory_id);
+                if (category === 'production') return Number(it.collect || 0) > 0 || sub === '12' || sub === '13';
+                if (category === 'village') return cat === '1' && Number(it.collect || 0) === 0;
+                if (category === 'defense') return cat === '2';
+                if (category === 'army') return cat === '3';
+                return false;
+            }).slice(0, 40);
+
+            filtered.forEach(item => {
+                const costObj = parseItemCost(item);
+                const cleanImg = (item.img_name || '').split(',')[0].trim();
+                const thumbUrl = `${STATIC_URL}/thumbs/${cleanImg}.jpg`;
+                const prodAmount = Number(item.collect || 0);
+
+                const card = document.createElement('div');
+                card.className = 'shop-card';
+                card.innerHTML = `
+                    <img src="${thumbUrl}" onerror="this.src='img/worker.png'" />
+                    <div class="shop-title">${item.name}</div>
+                    <div class="shop-cost">${formatCostText(costObj)}</div>
+                    ${prodAmount > 0 ? `<div class="shop-prod">+${prodAmount} / ${item.collect_time || 60}s</div>` : ''}
+                `;
+
+                card.onclick = () => {
+                    document.querySelectorAll('.shop-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    buildingToPlace = { def: item, costObj };
+                    document.getElementById('tooltip').innerText = `Listo para construir: ${item.name} (${formatCostText(costObj)}). Haz clic en el césped.`;
+                };
+
+                container.appendChild(card);
+            });
+        }
+
+        function refreshHUD() {
+            document.getElementById('res-level').innerText = playerResources.level;
+            document.getElementById('res-xp').innerText = playerResources.xp;
+            document.getElementById('res-gold').innerText = playerResources.gold;
+            document.getElementById('res-wood').innerText = playerResources.wood;
+            document.getElementById('res-oil').innerText = playerResources.oil;
+            document.getElementById('res-steel').innerText = playerResources.steel;
+            document.getElementById('res-cash').innerText = playerResources.cash;
+        }
+
+        async function sendCommand(cmdName, args, resourcesChanged = {}) {
+            const payload = {
+                first_number: 1,
+                publishActions: [],
+                ts: Math.floor(Date.now() / 1000),
+                tries: 1,
+                accessToken: "",
+                commands: [
+                    [0, cmdName, args, resourcesChanged]
+                ]
+            };
+            const dummyHash = "0".repeat(65);
+            const formData = new URLSearchParams();
+            formData.append("USERID", USERID);
+            formData.append("data", dummyHash + JSON.stringify(payload));
+
+            try {
+                const res = await fetch(`${DYNAMIC_URL}/command.php`, {
+                    method: "POST",
+                    body: formData
+                });
+                const json = await res.json();
+                console.log("[COMMAND OK]", cmdName, json);
+            } catch (e) {
+                console.error("[COMMAND ERROR]", e);
+            }
+        }
+
+        function showFloatingText(isoX, isoY, text, color = 0xf1c40f) {
+            const label = new PIXI.Text(text, {
+                fontFamily: 'Arial',
+                fontSize: 16,
+                fontWeight: 'bold',
+                fill: color,
+                stroke: 0x000000,
+                strokeThickness: 3
+            });
+            label.anchor.set(0.5);
+            label.x = isoX;
+            label.y = isoY - 40;
+            worldContainer.addChild(label);
+
+            let life = 0;
+            const tickerFn = (delta) => {
+                life += delta;
+                label.y -= 0.8 * delta;
+                label.alpha = Math.max(0, 1 - life / 50);
+                if (life >= 50) {
+                    app.ticker.remove(tickerFn);
+                    worldContainer.removeChild(label);
+                }
+            };
+            app.ticker.add(tickerFn);
+        }
+        function spawnEntityOnMap(uid, def, gx, gy, lastCollected = 0, orientation = 0) {
+            const lowerName = (def.name || '').toLowerCase();
+            if (!def.img_name || String(def.category_id) === "0" || lowerName.includes('spawn') || lowerName.includes('dummy') || lowerName.includes('marker') || lowerName.includes('target') || lowerName.includes('point') || lowerName.includes('robotic center')) return null;
+
+            const pos = gridToIso(gx, gy);
+            const entityContainer = new PIXI.Container();
+            const isBridge = lowerName.includes('bridge');
+            const isBrokenBridge = lowerName.includes('broken bridge');
+            const isLargeBuilding = Number(def.width || 1) >= 4 || Number(def.height || 1) >= 4;
+
+            entityContainer.x = pos.x;
+            entityContainer.y = pos.y;
+            entityContainer.zIndex = isBridge ? 1 : (gx + gy);
+
+            const cleanImgName = (def.img_name || '').split(",")[0].trim();
+            const pngUrl = `${STATIC_URL}/sprites_png/${cleanImgName}.png?v=16`;
+            const thumbUrl = `${STATIC_URL}/thumbs/${cleanImgName}.jpg`;
+
+            const sprite = new PIXI.Sprite();
+            sprite.anchor.set(0.5, isBridge ? 0.48 : (isLargeBuilding ? 0.72 : 0.85));
+
+            if (isBridge) {
+                const bridgeScale = 1.0;
+                sprite.scale.set(Number(orientation) === 1 ? -bridgeScale : bridgeScale, bridgeScale);
+            }
+            if (lowerName.includes('harbour')) {
+                sprite.scale.set(1.25);
+            }
+
+            const tex = PIXI.Texture.from(pngUrl);
+            tex.baseTexture.on('error', () => {
+                sprite.texture = PIXI.Texture.from(thumbUrl);
+            });
+            sprite.texture = tex;
+
+            const setupSpriteBounds = () => {
+                if (tex.width > 0 && !(tex.width > 80) && !(tex.height > 80)) {
+                    entityContainer.visible = false;
+                }
+                
+            };
+            if (tex.baseTexture.valid) setupSpriteBounds();
+            else tex.baseTexture.on('update', setupSpriteBounds);
+
+            const entityObj = { uid: String(uid), itemId: String(def.id), gx, gy, lastCollected, def, container: entityContainer, sprite };
+
+            sprite.eventMode = 'static';
+            sprite.cursor = 'pointer';
+
+            sprite.on('pointerover', () => {
+                if (selectedItem !== entityObj) sprite.tint = 0xffffaa;
+                const prod = Number(def.collect || 0);
+                const extra = prod > 0 ? ` | Produce: +${prod}` : '';
+                document.getElementById('tooltip').innerText = `${def.name} (ID: ${def.id})${extra} | Posición: (${entityObj.gx}, ${entityObj.gy})`;
+            });
+
+            sprite.on('pointerout', () => {
+                if (selectedItem !== entityObj) sprite.tint = 0xffffff;
+            });
+
+            sprite.on('pointertap', async (e) => {
+                e.stopPropagation();
+
+                if (currentMode === 'collect') {
+                    const amount = Number(def.collect || 0);
+                    if (!(amount > 0)) {
+                        document.getElementById('tooltip').innerText = `${def.name} no es un edificio de producción.`;
+                        return;
+                    }
+
+                    const cooldown = Number(def.collect_time || 60);
+                    const nowSec = Math.floor(Date.now() / 1000);
+                    const elapsed = nowSec - Number(entityObj.lastCollected || 0);
+
+                    if (!(elapsed >= cooldown)) {
+                        const remaining = cooldown - elapsed;
+                        document.getElementById('tooltip').innerText = `${def.name}: listo para recolectar en ${remaining}s`;
+                        return;
+                    }
+
+                    const resType = (def.collect_type || 'g').toLowerCase();
+                    const resKey = resType === 'w' ? 'wood' : (resType === 'o' ? 'oil' : (resType === 's' ? 'steel' : 'gold'));
+                    const resLabel = resKey === 'wood' ? 'Madera' : (resKey === 'oil' ? 'Petróleo' : (resKey === 'steel' ? 'Acero' : 'Oro'));
+                    const xpGain = Number(def.collect_xp || 1);
+
+                    entityObj.lastCollected = nowSec;
+                    playerResources[resKey] += amount;
+                    playerResources.xp += xpGain;
+                    refreshHUD();
+
+                    showFloatingText(entityObj.container.x, entityObj.container.y, `+${amount} ${resLabel}`);
+                    await sendCommand("collect", [Number(uid)], { [resKey]: amount, xp: xpGain });
+
+                } else if (currentMode === 'move') {
+                    if (selectedItem) selectedItem.sprite.tint = 0xffffff;
+                    selectedItem = entityObj;
+                    sprite.tint = 0x55ff55;
+                    document.getElementById('tooltip').innerText = `Seleccionado: ${def.name}. Haz clic en cualquier punto del mapa para moverlo.`;
+                                } else if (currentMode === 'move') {
+                    const isFixedObstacle =
+                        isBridge ||
+                        String(def.movable) === "0" ||
+                        String(def.category_id) === "4" ||
+                        lowerName.includes('tree') ||
+                        lowerName.includes('gold') ||
+                        lowerName.includes('stone') ||
+                        lowerName.includes('crystal') ||
+                        lowerName.includes('oil') ||
+                        lowerName.includes('iron') ||
+                        lowerName.includes('steel') ||
+                        lowerName.includes('launch') ||
+                        lowerName.includes('space');
+
+                    if (isFixedObstacle) {
+                        document.getElementById('tooltip').innerText = `No se puede mover: ${def.name} es un elemento fijo del mapa.`;
+                        return;
+                    }
+
+                    if (selectedItem) selectedItem.sprite.tint = 0xffffff;
+                    selectedItem = entityObj;
+                    sprite.tint = 0x55ff55;
+                    document.getElementById('tooltip').innerText = `Seleccionado: ${def.name}. Haz clic en cualquier punto del mapa para moverlo.`;
+                }
+            });
+
+            entityContainer.addChild(sprite);
+            entitiesLayer.addChild(entityContainer);
+            return entityObj;
+        }
+
+            async function drawTerrain() {
+            const cacheBust = Date.now();
+            const urlParams = new URLSearchParams(window.location.search);
+            const mapName = urlParams.get('map') || 'mapa_base_1';
+
+            const bgColors = {
+                mapa_base_1: 0x164166, // Océano azul
+                mapa_base_2: 0x164166, // Océano frío
+                mapa_base_3: 0x2b0909, // Magma / oscuridad volcánica
+                mapa_base_4: 0x090b14, // Espacio profundo
+                mapa_base_5: 0x164166  // Mar del desierto
+            };
+            app.renderer.background.color = bgColors[mapName] || 0x164166;
+            const mapTex = await PIXI.Assets.load(`${STATIC_URL}/maps/${mapName}.png?t=${cacheBust}`);
+            const mapSprite = new PIXI.Sprite(mapTex);
+
+            mapSprite.anchor.set(0.5, 0);
+            mapSprite.x = 0;
+            mapSprite.y = 110;
+            mapSprite.scale.set(1);
+
+            worldContainer.addChild(mapSprite);
+        }
+        function setupCameraAndMapClicks() {
+            worldContainer.scale.set(0.22);
+            const center = gridToIso(50, 50);
+            worldContainer.x = (window.innerWidth / 2) - (center.x * worldContainer.scale.x);
+            worldContainer.y = (window.innerHeight / 2) - (center.y * worldContainer.scale.y);
+
+            let isDragging = false;
+            let movedDistance = 0;
+            let dragStart = { x: 0, y: 0 };
+
+            app.view.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                movedDistance = 0;
+                dragStart = { x: e.clientX - worldContainer.x, y: e.clientY - worldContainer.y };
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = (e.clientX - dragStart.x) - worldContainer.x;
+                const dy = (e.clientY - dragStart.y) - worldContainer.y;
+                movedDistance += Math.hypot(dx, dy);
+                worldContainer.x = e.clientX - dragStart.x;
+                worldContainer.y = e.clientY - dragStart.y;
+            });
+
+            window.addEventListener('pointerup', async (e) => {
+                isDragging = false;
+                if (movedDistance >= 6) return;
+
+                if (currentMode === 'move' && selectedItem) {
+                    const { gx, gy } = screenToGrid(e.clientX, e.clientY);
+                    const newPos = gridToIso(gx, gy);
+
+                    selectedItem.gx = gx;
+                    selectedItem.gy = gy;
+                    selectedItem.container.x = newPos.x;
+                    selectedItem.container.y = newPos.y;
+                    selectedItem.container.zIndex = gx + gy;
+                    selectedItem.sprite.tint = 0xffffff;
+
+                    document.getElementById('tooltip').innerText = `Movido ${selectedItem.def.name} a (${gx}, ${gy}) - Guardado en servidor`;
+                    await sendCommand("move", [Number(selectedItem.uid), gx, gy, 0, ""], {});
+                    selectedItem = null;
+                }
+                else if (currentMode === 'build' && buildingToPlace) {
+                    const { def, costObj } = buildingToPlace;
+
+                    for (const [resKey, amount] of Object.entries(costObj)) {
+                        if (playerResources[resKey] < amount) {
+                            document.getElementById('tooltip').innerText = `¡Recursos insuficientes para construir ${def.name}!`;
+                            return;
+                        }
+                    }
+
+                    const { gx, gy } = screenToGrid(e.clientX, e.clientY);
+                    maxUid += 1;
+                    const newUid = maxUid;
+
+                    const resDelta = {};
+                    for (const [resKey, amount] of Object.entries(costObj)) {
+                        playerResources[resKey] -= amount;
+                        resDelta[resKey] = -amount;
+                    }
+                    const buildXp = Number(def.xp || 0);
+                    if (buildXp > 0) {
+                        playerResources.xp += buildXp;
+                        resDelta.xp = buildXp;
+                    }
+                    refreshHUD();
+
+                    const created = spawnEntityOnMap(newUid, def, gx, gy, 0, 0);
+                    showFloatingText(created.container.x, created.container.y, `¡Construido!`, 0x2ecc71);
+                    document.getElementById('tooltip').innerText = `Construido ${def.name} en (${gx}, ${gy})`;
+
+                    await sendCommand("buy", [newUid, Number(def.id), gx, gy, 1, 0, 0, ""], resDelta);
+                }
+            });
+
+            app.view.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+                const oldScale = worldContainer.scale.x;
+                const newScale = Math.min(2.0, Math.max(0.10, oldScale * zoomFactor));
+
+                const worldPosX = (e.clientX - worldContainer.x) / oldScale;
+                const worldPosY = (e.clientY - worldContainer.y) / oldScale;
+
+                worldContainer.scale.set(newScale);
+                worldContainer.x = e.clientX - worldPosX * newScale;
+                worldContainer.y = e.clientY - worldPosY * newScale;
+            }, { passive: false });
+        }
+
+        async function initGame() {
+            try {
+                const cfgRes = await fetch(`${DYNAMIC_URL}/get_game_config.php`);
+                const rawConfig = await cfgRes.json();
+                const gameConfig = rawConfig.data ? rawConfig.data : rawConfig;
+
+                allItemsList = gameConfig.items || [];
+                const itemsCatalog = {};
+                allItemsList.forEach(item => { itemsCatalog[String(item.id)] = item; });
+
+                const formData = new URLSearchParams();
+                formData.append('USERID', USERID);
+                const playerRes = await fetch(`${DYNAMIC_URL}/get_player_info.php`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const rawPlayer = await playerRes.json();
+                const playerData = rawPlayer.playerInfo ? rawPlayer : (rawPlayer.data || rawPlayer);
+
+                const pInfo = playerData.playerInfo || {};
+                const mapData = playerData.map || (playerData.maps && playerData.maps[0]) || {};
+
+                playerResources = {
+                    level: Number(mapData.level || 1),
+                    xp: Number(mapData.xp || 0),
+                    gold: Number(mapData.gold || 0),
+                    wood: Number(mapData.wood || 0),
+                    oil: Number(mapData.oil || 0),
+                    steel: Number(mapData.steel || 0),
+                    cash: Number(pInfo.cash || 0)
+                };
+                document.getElementById('player-name').innerText = pInfo.name || "Imperio";
+                refreshHUD();
+
+                await drawTerrain();
+
+                entitiesLayer = new PIXI.Container();
+                entitiesLayer.sortableChildren = true;
+                worldContainer.addChild(entitiesLayer);
+
+                const rawItems = mapData.items || {};
+                const entries = Array.isArray(rawItems)
+                    ? rawItems.map((val, idx) => [String(idx), val])
+                    : Object.entries(rawItems);
+
+                entries.forEach(([uid, entry]) => {
+                    const numUid = Number(uid);
+                    if (!isNaN(numUid) && numUid > maxUid) maxUid = numUid;
+
+                    const itemId = String(entry[0]);
+                    const gx = Number(entry[1]);
+                    const gy = Number(entry[2]);
+                    const lastCollected = Number(entry[3] || 0);
+                    const orientation = Number(entry[4] || 0);
+                    const def = itemsCatalog[itemId];
+
+                    if (def) {
+                        spawnEntityOnMap(uid, def, gx, gy, lastCollected, orientation);
+                    }
+                });
+
+                setupCameraAndMapClicks();
+                document.getElementById('loading-overlay').style.display = 'none';
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loading-text').innerText = "Error cargando datos del servidor. Revisa la consola (F12).";
+            }
+        }
+            function changeMap(mapName) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('map', mapName);
+            window.location.href = url.toString();
+        }
+
+        const currentMapParam = new URLSearchParams(window.location.search).get('map') || 'mapa_base_1';
+        const mapSelectEl = document.getElementById('map-selector');
+        if (mapSelectEl) mapSelectEl.value = currentMapParam;
+
+        initGame();
+    </script>
+</body>
+</html>

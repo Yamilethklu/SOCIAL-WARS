@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <!-- Configuración de codificación de caracteres -->
+        <meta charset="utf-8"/>
+        
+        <!-- Título de la ventana e ícono (favicon) del juego -->
+        <title>Social Wars</title>
+        <link rel="shortcut icon" href="img/icon.png"/>
+        <link rel="icon" type="image/gif" href="img/icon.png"/>
+    </head>
+    <body style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
+        <center>
+            <!-- ENCABEZADO DE SESIÓN: Muestra el nombre del jugador, nivel actual y enlace para cerrar sesión -->
+            <div id="header" style="width: 760px; margin-top: 50px;">
+                <div id="session" style="float: right;">
+                    <p style="display:inline">Welcome <b>{{save_info.name}}</b>! Level {{save_info.level}} (<a href="/">Log Out</a>)</p>
+                </div>
+            </div>
+            <br>
+            
+            <!-- BARRA SUPERIOR DEL JUEGO (Imita las pestañas clásicas de Facebook Games) -->
+            <div id="gameBar">
+                <!-- BOTONES DE NAVEGACIÓN DE LA BARRA -->
+                <div id="gamebar_buttons">
+                    <!-- &nbsp; -->
+                    <a class="gameBarButton" href="#"><div><img src="img/gift.png">Free Gifts</div></a>
+                    <a class="gameBarButton gameBarButtonSelected" href="#"><div><img>Play</div></a>
+                    <a class="gameBarButton" href="#"><div><img src="img/cash.png">Get Cash</div></a>
+                    <a class="gameBarButton" href="https://discord.gg/zW5gSbQJBw" target="_blank"><div><img src="img/discord.png">Discord</div></a>
+                    <a class="gameBarButton" href="https://github.com/AcidCaos/socialwarriors#readme" target="_blank"><div><img src="img/github.png">GitHub</div></a>
+                </div>
+                
+                <!-- ESTILOS INTERNOS PARA LA BARRA SUPERIOR Y SUS BOTONES -->
+                <style>
+                    /* Contenedor principal de la barra alineado con el ancho base del juego (760px) */
+                    #gameBar {
+                        text-align: left;
+                        width: 760px;
+                        margin-top: 15px;
+                        margin-bottom: 0px;
+                        padding: 0px;
+                    }
+                    /* Fondo verde oliva y bordes superiores redondeados de la barra */
+                    #gamebar_buttons {
+                        background-color:rgb(97, 104, 7);
+                        border: solid rgb(65, 70, 3) 3px;
+                        border-bottom: solid rgb(65, 70, 3) 4px;
+                        border-top-left-radius: 6px;
+                        border-top-right-radius: 6px;
+                    }
+                    /* Estilo base de cada pestaña/botón */
+                    .gameBarButton {
+                        display: inline-block;
+                        height: 19px;
+                        color: black;
+                        border: solid 1.5px;
+                        border-color: rgb(80, 79, 29);
+                        background-color:rgb(249, 250, 202);
+                        border-top-left-radius: 5px;
+                        border-top-right-radius: 5px;
+                        cursor: pointer;
+                        text-decoration: none;
+                        font-size: 11pt;
+                        padding: 2px 3px 1px 3px; 
+                    }
+                    /* Color resaltado para la pestaña activa ("Play") */
+                    .gameBarButtonSelected {
+                        background-color:rgb(233, 221, 81);
+                    }
+                    /* Ajuste de tamaño y alineación de los íconos dentro de los botones */
+                    .gameBarButton img {
+                        height: 17px;
+                        padding-right: 3px;
+                        vertical-align: middle;
+                    }
+                    /* Cambio de color al pasar el cursor por encima de un botón */
+                    .gameBarButton:hover {
+                        background-color:rgb(250, 237, 90);
+                        text-decoration: none;
+                    }
+                    /* Cambio de color al pasar el cursor sobre la pestaña activa */
+                    .gameBarButtonSelected:hover {
+                        background-color:rgb(223, 212, 82);
+                    }
+                </style>
+            </div>
+            
+            <!-- CONTENEDOR DEL CLIENTE FLASH DEL JUEGO (.SWF) -->
+            <object>
+                <!-- Carga SWLoader.swf pasándole como parámetro la versión específica elegida en el login -->
+                <embed id="swf"
+                    src="{{ public_url }}/static/socialwars/flash/SWLoader.swf?swftoload={{ public_url }}/static/socialwars/flash/{{GAMEVERSION}}"
+                    allowFullScreen="true" bgcolor="#669C2C" quality=high WIDTH="760" HEIGHT="600" NAME="se" ALIGN=""
+                    TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"
+                    flashvars='spdebug=notnull&brk=0
+                    &staticUrl={{ public_url }}/static/socialwars/&brk=0
+                    &dynamicUrl={{ public_url }}/dynamic/menvswomen/srvsexwars/&brk=0
+                    &skiphash12341=notnull&brk=0
+                    &fb_sig_user={{save_info.userid}}&brk=0
+                    &user_key=123456789&brk=0
+                    &language={{LANGUAGE}}&brk=0
+                    &accessToken=AAABbZAm0wdMUBALsOrR0Ho68CLjaOT8SV3vftKg9mbo1zZColaW5FljRVaLxPGxXXnm1M98mTZCAttcQ4GHwvSyXfsyxYmvKMH8Hmn5iliSPnjvIsZA6&brk=0
+                    &sex=m&brk=0
+                    &lastLoggedIn=1349266517&brk=0
+                    &dailyBonus=0&brk=0
+                    &friendsInfo={{friendsInfo | tojson}}&brk=0
+                    &serverTime={{serverTime}}&brk=0
+                    &forceSyncError=1&brk=0
+                    &forceAttackReload=0&brk=0
+                    &forceQuestReload=0&brk=0'>
+                </embed>
+                <!-- Explicación de las variables Flash (flashvars) enviadas al cliente:
+                     - staticUrl      : Ruta base para descargar assets (gráficos, XML, sonidos)
+                     - dynamicUrl     : Ruta base de la API del servidor (comandos, carga/guardado de partida)
+                     - fb_sig_user    : ID único del jugador actual
+                     - language       : Idioma de la interfaz del juego (en = inglés)
+                     - friendsInfo    : Lista de amigos/vecinos en formato JSON inyectada desde Python
+                     - serverTime     : Marca de tiempo (timestamp) actual del servidor para sincronización
+                     - forceSyncError : Fuerza recarga si ocurre un error de desincronización con el servidor -->
+            </object>
+            <br>
+            
+            <!-- BOTÓN INFERIOR PARA EXPANDIR O CONTRAER EL ANCHO DE LA VENTANA DEL JUEGO -->
+            <a id="expand" href="#" style="text-decoration: none; color: #777;"></a>
+            
+            <script>
+                // Al cargar la página, revisa la cookie "expand" para restaurar el tamaño preferido del usuario
+                if (getCookie("expand") == "1") expand();
+                else contract();
+
+                // Expande el ancho del reproductor Flash al 100% de la ventana y guarda la preferencia por 60 días
+                function expand() {
+                    setCookie("expand", "1", 60)
+                    document.getElementById('swf').width='100%';
+                    document.getElementById('expand').onclick=contract;
+                    document.getElementById('expand').innerText=">> Contract <<";
+                }
+
+                // Contrae el reproductor Flash a un ancho fijo de 1090px y guarda la preferencia por 60 días
+                function contract() {
+                    setCookie("expand", "0", 60)
+                    document.getElementById('swf').width='1090';
+                    document.getElementById('expand').onclick=expand;
+                    document.getElementById('expand').innerText="<< Expand >>";
+                }
+
+                // Función auxiliar para crear o actualizar una cookie con fecha de expiración en días
+                function setCookie(c_name, value, exdays) {
+                    var exdate = new Date();
+                    exdate.setDate(exdate.getDate() + exdays);
+                    var c_value = escape(value) + ((exdays == null) ? "" : "; expires=" + exdate.toUTCString());
+                    document.cookie = c_name + "=" + c_value;
+                }
+
+                // Función auxiliar para leer el valor de una cookie específica por su nombre
+                function getCookie(c_name) {
+                    var i, x, y, ARRcookies = document.cookie.split(";");
+                    for (i = 0; i < ARRcookies.length; i++) {
+                        x = ARRcookies[i].substr(0, ARRcookies[i].indexOf("="));
+                        y = ARRcookies[i].substr(ARRcookies[i].indexOf("=") + 1);
+                        x = x.replace(/^\s+|\s+$/g, "");
+                        if (x == c_name) {
+                            return unescape(y);
+                        }
+                    }
+                    return null;
+                }
+            </script>
+        </center>
+    </body>
+</html>

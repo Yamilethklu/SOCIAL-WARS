@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <!-- Configuración de codificación de caracteres -->
+        <meta charset="utf-8"/>
+        
+        <!-- Título de la pestaña e ícono (favicon) del juego -->
+        <title>Social Wars</title>
+        <link rel="shortcut icon" href="img/icon.png"/>
+        <link rel="icon" type="image/gif" href="img/icon.png"/>
+        
+        <!-- Hoja de estilos principal (simula la interfaz clásica de Facebook) -->
+        <link rel="stylesheet" href="css/facebook.css"/>
+    </head>
+    
+    <!-- Cuerpo principal centrado vertical y horizontalmente en la pantalla -->
+    <body class="ego_wide canvas center_fixed_width_app fbx UIPage_LoggedOut liquid hideBanner Locale_en_US" style="position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); overflow: auto;">
+        
+        <!-- Encabezado con el logotipo de Social Wars y la versión del servidor inyectada dinámicamente -->
+        <center>
+            <img src="img/logo.png" style="width: 200px;"/>
+            <p>By the Social Warriors team ~ {{version}}</p>
+        </center>
+        
+        <!-- Contenedor blanco principal de inicio de sesión -->
+        <div class="mvl ptm uiInterstitial canvas_error_page uiInterstitialLarge uiBoxWhite">
+            <!-- CONTENIDO DEL LOGIN -->
+            <div class="phl ptm uiInterstitialContent" style="overflow: auto; display: inblock;">
+                <br>
+                <div style="margin-left:20px; font-size:13px; float: left;">
+                    
+                    <!-- Condicional Jinja2: Muestra el formulario solo si existen partidas guardadas (saves_info) -->
+                    {% if saves_info %}
+                    <form method="post">
+                        
+                        <!-- SELECCIÓN DE IMPERIO / PARTIDA GUARDADA -->
+                        <b>Select an Empire</b>
+                        <br><br>
+                        <div style="float: left; margin-right: 4px;">
+                            <img src="img/worker.png" style="height: 27px; margin-top: 0px;">
+                        </div>
+                        <div style="float: left">
+                            <!-- Menú desplegable que envía el USERID de la partida seleccionada al servidor -->
+                            <select id="USERID" name="USERID" style="height: 27px; min-width: 330px;" required>
+                                <!-- Bucle Jinja2: Genera una opción por cada partida guardada mostrando nombre, nivel y experiencia -->
+                                {% for save in saves_info %}
+                                <option value="{{save.userid}}" title="{{save.userid}}">{{save.name}} ~ level {{save.level}} ({{save.xp}} xp)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <br><br>
+                        <br>
+                        
+                        <!-- SELECCIÓN DE LA VERSIÓN DEL JUEGO (ARCHIVO .SWF) -->
+                        <b>Game Version</b>
+                        <br><br>
+                        <div style="overflow: auto; display: inblock;">
+                            <div style="float: left">
+                                <div style="float: left; margin-right: 4px;">
+                                    <img src="img/world.png" style="height: 27px; margin-top: 0px;">
+                                </div>
+                                <div style="float: left">
+                                    <!-- Selector del cliente Flash (.swf) que se cargará al iniciar -->
+                                    <select id="GAMEVERSION" name="GAMEVERSION" style="height: 24px;" required>
+                                        <option value="Basesec_1.5.4.swf" title="1.5.4">1.5.4 (Latest)</option>
+                                    </select>
+                                </div>
+                                <br><br>
+                            </div>
+
+                        <!-- Limpia el flotado anterior para que el selector de idioma baje alineado a la izquierda -->
+                        <div style="clear: both;"></div>
+
+                        <!-- SELECCIÓN DE IDIOMA -->
+                        <b>Language / Idioma</b>
+                        <br><br>
+                        <div style="overflow: auto;">
+                            <div style="float: left">
+                                <select id="LANGUAGE" name="LANGUAGE" style="height: 24px;" required>
+                                    <option value="en">English (Inglés)</option>
+                                    <option value="es">Español</option>
+                                    <option value="pt">Português</option>
+                                    <option value="fr">Français</option>
+                                    <option value="de">Deutsch</option>
+                                    <option value="it">Italiano</option>
+                                </select>
+                            </div>
+             
+                            <!-- Botón para enviar el formulario e iniciar la partida seleccionada -->
+                            <div style="float: right;">
+                                <button type="submit" style="font-size:14px; height: 25px">Log in</button>
+                            </div>
+                        </div>
+                    </form>
+                    <br>
+                    
+                    <!-- Texto conector antes del enlace de creación si ya hay partidas existentes -->
+                    <p style="font-size:13px; display: inline;">Or </p>
+                    {% endif %}
+                    
+                    <!-- Enlace hacia la página de creación de un nuevo imperio/partida -->
+                    <p style="font-size:13px; display: inline;">
+                        <b><a href="/new.html">Create a new Empire</a></b>
+                    </p>
+                    <br><br>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

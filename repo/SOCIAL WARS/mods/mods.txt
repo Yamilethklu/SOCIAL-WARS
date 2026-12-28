@@ -1,0 +1,8 @@
+# Los mods se cargan desde la carpeta "mods" en el orden indicado abajo.
+# No es necesario escribir la extensión .json, solo el nombre del archivo.
+# Si una línea comienza con #, el servidor la ignora (funciona como comentario).
+
+# Este mod elimina la necesidad de pagar con cash o contratar amigos en la mayoría de los edificios,
+# facilitando el progreso (ya que en modo local/offline no se pueden contratar amigos reales).
+# Para activarlo, simplemente quita el símbolo "#" de la siguiente línea:
+# no_hiring_needed

@@ -1,0 +1,245 @@
+{ "compressionlevel":-1,
+ "height":20,
+ "infinite":false,
+ "layers":[
+        {
+         "data":[27, 3, 3, 3, 28, 1, 27, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 28,
+            5, 2, 2, 2, 6, 1, 29, 13, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6,
+            5, 2, 2, 2, 6, 1, 1, 29, 4, 4, 4, 4, 4, 4, 4, 13, 2, 2, 2, 6,
+            29, 4, 4, 4, 30, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 29, 13, 2, 2, 6,
+            1, 1, 1, 1, 1, 1, 1, 27, 18, 19, 19, 19, 20, 28, 1, 1, 9, 13, 2, 26,
+            27, 3, 3, 3, 28, 1, 1, 5, 2, 2, 2, 2, 2, 6, 1, 1, 1, 29, 13, 25,
+            17, 2, 2, 2, 6, 1, 27, 11, 2, 2, 2, 2, 2, 12, 3, 28, 1, 1, 5, 25,
+            16, 2, 2, 2, 6, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 26, 1, 1, 5, 25,
+            16, 2, 2, 2, 6, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 25, 1, 7, 11, 25,
+            15, 2, 2, 2, 6, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 25, 1, 9, 13, 25,
+            5, 2, 2, 14, 30, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 24, 1, 1, 5, 24,
+            17, 2, 2, 6, 1, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 6, 1, 1, 5, 6,
+            16, 2, 2, 6, 1, 1, 29, 4, 21, 22, 23, 21, 22, 23, 4, 30, 1, 1, 29, 30,
+            15, 2, 2, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            9, 4, 4, 30, 1, 27, 3, 3, 3, 3, 3, 3, 3, 3, 28, 1, 27, 3, 3, 28,
+            1, 1, 1, 1, 1, 5, 2, 2, 2, 2, 2, 2, 2, 2, 6, 1, 5, 2, 2, 6,
+            27, 3, 3, 3, 3, 11, 2, 2, 2, 2, 2, 2, 2, 2, 6, 1, 29, 4, 4, 30,
+            5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 1, 1, 1, 1, 1,
+            5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 12, 3, 28, 1, 1, 1,
+            29, 4, 4, 4, 21, 22, 22, 22, 22, 23, 4, 4, 4, 4, 4, 4, 30, 1, 1, 1],
+         "height":20,
+         "id":1,
+         "name":"Capa de patrones 1",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":20,
+         "x":0,
+         "y":0
+        }],
+ "nextlayerid":2,
+ "nextobjectid":1,
+ "orientation":"isometric",
+ "renderorder":"right-down",
+ "tiledversion":"1.12.2",
+ "tileheight":274,
+ "tilesets":[
+        {
+         "columns":0,
+         "firstgid":1,
+         "grid":
+            {
+             "height":1,
+             "orientation":"orthogonal",
+             "width":1
+            },
+         "margin":0,
+         "name":"terreno",
+         "spacing":0,
+         "tilecount":30,
+         "tileheight":274,
+         "tiles":[
+                {
+                 "id":0,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/1.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":1,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/2.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":2,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/3.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":3,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/4.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":4,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/5.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":5,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/6.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":6,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/7.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":7,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/8.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":8,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/9.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":9,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/10.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":10,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/11.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":11,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/12.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":12,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/13.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":13,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/14.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":14,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/15.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":15,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/16.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":16,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/17.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":17,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/18.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":18,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/19.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":19,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/20.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                },
+            
+                {
+                 "id":20,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/21.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":21,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/22.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":22,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/23.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":23,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/24.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":24,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/25.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":25,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/26.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":26,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/27.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":27,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/28.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":28,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/29.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }, 
+                {
+                 "id":29,
+                 "image":"..\/..\/..\/SW\/respaldo\/sprites\/30.png",
+                 "imageheight":274,
+                 "imagewidth":548
+                }],
+         "tilewidth":548
+        }],
+ "tilewidth":548,
+ "type":"map",
+ "version":"1.10",
+ "width":20
+}
